@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Student's Time-Table — Your Smart Study Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="2favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Background layers -->
+<canvas id="bg-canvas"></canvas>
+<div class="bg-mesh"></div>
+<div class="grid-overlay"></div>
+
+<!-- ════════════════════════════════════════════════════════
+     SCREEN 1 — WELCOME
+════════════════════════════════════════════════════════ -->
+<div id="screen-welcome" class="screen active">
+  <div class="welcome-wrap" style="margin:auto;padding:40px 24px;">
+    <!-- LEFT -->
+    <div class="welcome-left">
+      <div class="logo-wrap">
+        <div class="logo-icon">📚</div>
+        <div>
+          <div class="logo-text">Smart Student's<span></span> Time-Table</span> <span style="font-size:0.7rem;color:var(--text-3);font-weight:500;">Pro</span></div>
+          <div class="logo-sub">Smart Study Assistant</div>
+        </div>
+      </div>
+      <div class="welcome-headline">
+        <div class="display-xl">
+          <span class="grad-text">Master</span><br>
+          Your<br>
+          <span style="color:var(--text-2);font-weight:300;">Studies.</span>
+          <span class="line2">Engineered for focused minds.</span>
+        </div>
+      </div>
+      <p class="tagline">AI-powered scheduling that adapts to your strengths. Smart time allocation, focus music, and motivation that keeps you going.</p>
+      <div class="feat-list">
+        <div class="feat-item"><div class="feat-dot feat-dot-v">⏱</div>Smart time allocation by difficulty</div>
+        <div class="feat-item"><div class="feat-dot feat-dot-c">🎵</div>Binaural beats & focus music</div>
+        <div class="feat-item"><div class="feat-dot feat-dot-p">🔥</div>Daily streak & progress tracking</div>
+        <div class="feat-item"><div class="feat-dot feat-dot-e">🔔</div>Alarm & break countdown system</div>
+        <div class="feat-item"><div class="feat-dot feat-dot-a">💬</div>Motivational messages throughout</div>
+      </div>
+    </div>
+
+    <!-- RIGHT — form -->
+    <div class="welcome-form-card glow-border always-on">
+      <div class="form-header">
+        <div class="form-title">👋 Let's get started</div>
+        <div class="form-sub">Fill in your details to personalise your experience</div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <div class="field-label">Your Name</div>
+          <input type="text" class="inp" id="inp-name" placeholder="e.g. Arjun" maxlength="30">
+        </div>
+        <div class="field">
+          <div class="field-label">Age</div>
+          <input type="number" class="inp" id="inp-age" placeholder="16" min="5" max="99">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">Class / Grade</div>
+        <input type="text" class="inp" id="inp-class" placeholder="e.g. 11th Grade / B.Sc 1st Year" maxlength="40">
+      </div>
+      <div class="field">
+        <div class="field-label">Study Goal <span class="opt">(optional)</span></div>
+        <input type="text" class="inp" id="inp-goal" placeholder="e.g. Score 95% in finals 🎯" maxlength="80">
+      </div>
+
+      <div style="margin-top:4px;">
+        <button class="btn btn-primary btn-xl btn-full" onclick="submitWelcome()">
+          Start My Study Plan &nbsp; →
+        </button>
+      </div>
+      <div style="margin-top:14px;text-align:center;font-size:0.75rem;color:var(--text-4);">Your data is saved locally on your device only.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     SCREEN 2 — SUBJECTS
+════════════════════════════════════════════════════════ -->
+<div id="screen-subjects" class="screen">
+  <div class="page-header">
+    <div class="page-header-brand">
+      <div class="ph-logo">📚</div>
+      StudyFlow Pro
+    </div>
+    <div style="flex:1;text-align:center;display:flex;flex-direction:column;gap:2px;">
+      <div style="font-size:0.7rem;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;">Step 1 of 2</div>
+      <div style="font-size:0.82rem;font-weight:600;">Add Subjects</div>
+    </div>
+    <div class="page-header-steps">
+      <div class="step-dot active" id="dot-1"></div>
+      <div class="step-dot" id="dot-2"></div>
+      <div class="step-dot" id="dot-3"></div>
+    </div>
+  </div>
+
+  <div class="content-wrap">
+    <div class="section-eyebrow">Your Study Plan</div>
+    <div class="display-md section-title" id="subj-greeting">Add Your Subjects</div>
+    <div class="section-desc">Add each subject you need to study today and rate your confidence level. We'll allocate time accordingly.</div>
+
+    <!-- Entry Card -->
+    <div class="subj-entry-card">
+      <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-3);margin-bottom:16px;">+ New Subject</div>
+
+      <div class="field">
+        <div class="field-label">Subject Name</div>
+        <input type="text" class="inp inp-lg" id="inp-subject" placeholder="e.g. Mathematics, Physics, History..." maxlength="30" onkeydown="if(event.key==='Enter')addSubject()">
+      </div>
+
+      <div class="field" style="margin-bottom:0;">
+        <div class="field-label">Your Difficulty Level</div>
+        <div class="diff-grid">
+          <div class="diff-card diff-card-weak" id="dc-weak" onclick="setDiff('weak')">
+            <div class="diff-check">✓</div>
+            <span class="diff-card-icon">😰</span>
+            <div class="diff-card-label">Weak</div>
+            <div class="diff-card-mins">60 min/session</div>
+          </div>
+          <div class="diff-card diff-card-medium selected" id="dc-medium" onclick="setDiff('medium')">
+            <div class="diff-check">✓</div>
+            <span class="diff-card-icon">😐</span>
+            <div class="diff-card-label">Medium</div>
+            <div class="diff-card-mins">40 min/session</div>
+          </div>
+          <div class="diff-card diff-card-strong" id="dc-strong" onclick="setDiff('strong')">
+            <div class="diff-check">✓</div>
+            <span class="diff-card-icon">💪</span>
+            <div class="diff-card-label">Strong</div>
+            <div class="diff-card-mins">25 min/session</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;">
+        <button class="btn btn-cyan btn-md" onclick="addSubject()">
+          <span style="font-size:1rem;">+</span> Add Subject
+        </button>
+      </div>
+    </div>
+
+    <!-- Subject List -->
+    <div id="subj-list-wrap">
+      <div id="subj-empty" class="empty-subjects">
+        <span class="icon">📋</span>
+        No subjects added yet. Add at least one to continue.
+      </div>
+      <div id="subj-list" class="subj-list" style="display:none;"></div>
+    </div>
+
+    <!-- Footer -->
+    <div class="nav-footer" id="subj-footer" style="display:none;">
+      <button class="btn btn-secondary btn-md" onclick="goTo('screen-welcome')">← Back</button>
+      <button class="btn btn-primary btn-lg" onclick="goToSettings()">Continue to Settings →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     SCREEN 3 — SETTINGS
+════════════════════════════════════════════════════════ -->
+<div id="screen-settings" class="screen">
+  <div class="page-header">
+    <div class="page-header-brand">
+      <div class="ph-logo">📚</div>
+      StudyFlow Pro
+    </div>
+    <div style="flex:1;text-align:center;display:flex;flex-direction:column;gap:2px;">
+      <div style="font-size:0.7rem;color:var(--text-3);text-transform:uppercase;letter-spacing:0.1em;">Step 2 of 2</div>
+      <div style="font-size:0.82rem;font-weight:600;">Configure Session</div>
+    </div>
+    <div class="page-header-steps">
+      <div class="step-dot done" id="dot-s1"></div>
+      <div class="step-dot active" id="dot-s2"></div>
+      <div class="step-dot" id="dot-s3"></div>
+    </div>
+  </div>
+
+  <div class="content-wrap" style="max-width:740px;">
+    <div class="section-eyebrow">Session Settings</div>
+    <div class="display-md section-title">Customise Your Session</div>
+    <div class="section-desc">Set your start time, breaks, and choose the perfect soundtrack for deep focus.</div>
+
+    <!-- Time & Duration settings -->
+    <div style="background:var(--bg-2);border:1px solid var(--border-2);border-radius:var(--radius-lg);padding:28px;margin-bottom:20px;">
+      <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-3);margin-bottom:20px;">⏰ Time Configuration</div>
+      <div class="settings-grid">
+        <div class="field" style="margin-bottom:0;">
+          <div class="field-label">Study Start Time</div>
+          <input type="time" class="inp" id="inp-start" value="09:00">
+          <div class="preset-chips">
+            <div class="preset-chip" onclick="setTime('06:00')">6 AM</div>
+            <div class="preset-chip" onclick="setTime('09:00')">9 AM</div>
+            <div class="preset-chip" onclick="setTime('14:00')">2 PM</div>
+            <div class="preset-chip" onclick="setTime('18:00')">6 PM</div>
+          </div>
+        </div>
+        <div>
+          <div class="field">
+            <div class="field-label">Break Duration</div>
+            <input type="number" class="inp" id="inp-break" value="10" min="1" max="60" oninput="updateSummary()">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <div class="field-label">Revision Time (mins)</div>
+            <input type="number" class="inp" id="inp-revision" value="25" min="5" max="120" oninput="updateSummary()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Music selector -->
+    <div style="background:var(--bg-2);border:1px solid var(--border-2);border-radius:var(--radius-lg);padding:28px;margin-bottom:20px;">
+      <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-3);margin-bottom:6px;">🎵 Study Music</div>
+      <div style="font-size:0.82rem;color:var(--text-3);margin-bottom:20px;">Choose your sonic environment for deep focus</div>
+      <div class="music-grid">
+
+        <div class="music-card selected" id="mc-binaural" onclick="selectMusic('binaural')">
+          <div class="music-check">✓</div>
+          <div class="music-card-header">
+            <div class="music-card-icon" style="background:rgba(139,92,246,0.15);">🧠</div>
+            <div>
+              <div class="music-card-name">Binaural Beats</div>
+              <span class="badge badge-violet" style="font-size:0.6rem;padding:2px 8px;">RECOMMENDED</span>
+            </div>
+          </div>
+          <div class="music-card-desc">40Hz gamma waves for maximum cognitive performance and focus.</div>
+          <div class="music-card-vibe">
+            <div class="sound-wave">
+              <div class="wave-bar" style="height:8px;"></div><div class="wave-bar" style="height:12px;"></div>
+              <div class="wave-bar" style="height:6px;"></div><div class="wave-bar" style="height:14px;"></div>
+              <div class="wave-bar" style="height:9px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="music-card" id="mc-lofi" onclick="selectMusic('lofi')">
+          <div class="music-check">✓</div>
+          <div class="music-card-header">
+            <div class="music-card-icon" style="background:rgba(245,158,11,0.1);">☕</div>
+            <div>
+              <div class="music-card-name">Lo-Fi Chill</div>
+              <span class="badge badge-cyan" style="font-size:0.6rem;padding:2px 8px;">RELAXED</span>
+            </div>
+          </div>
+          <div class="music-card-desc">Warm, hazy beats that melt study stress and keep you going.</div>
+          <div class="music-card-vibe">
+            <div class="sound-wave">
+              <div class="wave-bar" style="height:6px;"></div><div class="wave-bar" style="height:10px;"></div>
+              <div class="wave-bar" style="height:14px;"></div><div class="wave-bar" style="height:8px;"></div>
+              <div class="wave-bar" style="height:11px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="music-card" id="mc-deep" onclick="selectMusic('deep')">
+          <div class="music-check">✓</div>
+          <div class="music-card-header">
+            <div class="music-card-icon" style="background:rgba(6,182,212,0.1);">🌊</div>
+            <div>
+              <div class="music-card-name">Deep Focus</div>
+              <span class="badge badge-cyan" style="font-size:0.6rem;padding:2px 8px;">INTENSE</span>
+            </div>
+          </div>
+          <div class="music-card-desc">Drone-like ambient tones for flow state and deep concentration.</div>
+          <div class="music-card-vibe">
+            <div class="sound-wave">
+              <div class="wave-bar" style="height:12px;"></div><div class="wave-bar" style="height:7px;"></div>
+              <div class="wave-bar" style="height:13px;"></div><div class="wave-bar" style="height:9px;"></div>
+              <div class="wave-bar" style="height:14px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="music-card" id="mc-nature" onclick="selectMusic('nature')">
+          <div class="music-check">✓</div>
+          <div class="music-card-header">
+            <div class="music-card-icon" style="background:rgba(16,185,129,0.1);">🌿</div>
+            <div>
+              <div class="music-card-name">Nature Sounds</div>
+              <span class="badge badge-pink" style="font-size:0.6rem;padding:2px 8px;">CALMING</span>
+            </div>
+          </div>
+          <div class="music-card-desc">Gentle rain, forest ambience — brings peace to any study session.</div>
+          <div class="music-card-vibe">
+            <div class="sound-wave">
+              <div class="wave-bar" style="height:4px;"></div><div class="wave-bar" style="height:8px;"></div>
+              <div class="wave-bar" style="height:5px;"></div><div class="wave-bar" style="height:9px;"></div>
+              <div class="wave-bar" style="height:6px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="music-card" id="mc-rain" onclick="selectMusic('rain')">
+          <div class="music-check">✓</div>
+          <div class="music-card-header">
+            <div class="music-card-icon" style="background:rgba(96,165,250,0.1);">🌧️</div>
+            <div>
+              <div class="music-card-name">Rain & Thunder</div>
+              <span class="badge" style="background:rgba(96,165,250,0.1);color:#93c5fd;border:1px solid rgba(96,165,250,0.2);font-size:0.6rem;padding:2px 8px;">COZY</span>
+            </div>
+          </div>
+          <div class="music-card-desc">Heavy rainfall and distant thunder — ideal for late-night studying.</div>
+          <div class="music-card-vibe">
+            <div class="sound-wave">
+              <div class="wave-bar" style="height:9px;"></div><div class="wave-bar" style="height:13px;"></div>
+              <div class="wave-bar" style="height:7px;"></div><div class="wave-bar" style="height:11px;"></div>
+              <div class="wave-bar" style="height:14px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="music-card" id="mc-silence" onclick="selectMusic('silence')">
+          <div class="music-check">✓</div>
+          <div class="music-card-header">
+            <div class="music-card-icon" style="background:rgba(100,100,120,0.1);">🤫</div>
+            <div>
+              <div class="music-card-name">Silence</div>
+              <span class="badge" style="background:rgba(100,100,120,0.1);color:var(--text-3);border:1px solid var(--border-2);font-size:0.6rem;padding:2px 8px;">NO MUSIC</span>
+            </div>
+          </div>
+          <div class="music-card-desc">Pure silence during study. Alarms and break sounds still play.</div>
+          <div class="music-card-vibe">
+            <div class="sound-wave">
+              <div class="wave-bar" style="height:2px;opacity:0.3;"></div><div class="wave-bar" style="height:2px;opacity:0.3;"></div>
+              <div class="wave-bar" style="height:2px;opacity:0.3;"></div><div class="wave-bar" style="height:2px;opacity:0.3;"></div>
+              <div class="wave-bar" style="height:2px;opacity:0.3;"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-card" id="summary-card">
+      <div class="sum-item"><div class="sum-value grad-text" id="sum-total">—</div><div class="sum-label">Total Time</div></div>
+      <div class="sum-item"><div class="sum-value" style="color:var(--cyan)" id="sum-subjects">—</div><div class="sum-label">Subjects</div></div>
+      <div class="sum-item"><div class="sum-value" style="color:var(--amber)" id="sum-breaks">—</div><div class="sum-label">Break Time</div></div>
+      <div class="sum-item"><div class="sum-value" style="color:var(--pink)" id="sum-end">—</div><div class="sum-label">Ends At</div></div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn btn-secondary btn-md" onclick="goTo('screen-subjects')">← Back</button>
+      <button class="btn btn-primary btn-lg" onclick="generateTimetable()">Generate Timetable 🚀</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     SCREEN 4 — TIMETABLE
+════════════════════════════════════════════════════════ -->
+<div id="screen-timetable" class="screen">
+  <!-- Top bar -->
+  <div class="tt-topbar">
+    <div class="tt-brand">
+      <div class="tt-logo">📚</div>
+      StudyFlow
+    </div>
+    <div class="tt-stats">
+      <div class="tt-stat"><span class="dot pulse-dot"></span>&nbsp;Live</div>
+      <div class="tt-stat">📊 <strong id="stat-done">0</strong>/<strong id="stat-total">0</strong> Done</div>
+      <div class="tt-stat">⏱ <strong id="stat-elapsed">0m</strong></div>
+      <div class="tt-stat" id="streak-chip" style="display:none;">🔥 <strong id="stat-streak">0</strong></div>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="confirmReset()">↩ Restart</button>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="master-progress"><div class="master-progress-fill" id="master-bar" style="width:0%;"></div></div>
+
+  <!-- Layout -->
+  <div class="tt-layout">
+    <!-- Main Panel -->
+    <div class="tt-main">
+
+      <!-- Now playing band -->
+      <div class="now-band" id="now-band">
+        <div class="live-dot"></div>
+        <span id="now-band-text">Starting your session...</span>
+      </div>
+
+      <!-- Session card -->
+      <div class="session-card" id="session-card" style="flex:1;">
+        <div class="session-type-badge study-badge" id="session-badge">📖 STUDY SESSION</div>
+        <div class="session-subject-name" id="sess-name">Mathematics</div>
+        <div class="session-time-range" id="sess-range">10:00 AM → 11:00 AM</div>
+
+        <!-- Ring Timer -->
+        <div class="ring-container">
+          <svg class="ring-svg" id="ring-svg" width="220" height="220" viewBox="0 0 220 220">
+            <circle class="ring-track" cx="110" cy="110" r="98"/>
+            <circle class="ring-glow-track" id="ring-glow" cx="110" cy="110" r="98"
+              stroke="#8B5CF6" stroke-dasharray="615.75" stroke-dashoffset="0"/>
+            <circle class="ring-progress" id="ring-prog" cx="110" cy="110" r="98"
+              stroke="#8B5CF6" stroke-dasharray="615.75" stroke-dashoffset="0"/>
+          </svg>
+          <div class="ring-inner">
+            <div class="ring-time" id="ring-time">00:00</div>
+            <div class="ring-pct" id="ring-pct">100%</div>
+          </div>
+        </div>
+
+        <div class="session-controls">
+          <button class="btn btn-secondary btn-md" id="btn-pause" onclick="togglePause()">⏸ Pause</button>
+          <button class="btn btn-primary btn-md" onclick="skipSession()">Skip Session →</button>
+          <button class="btn-icon btn-icon-lg" onclick="toggleMusic()" id="music-toggle-main" title="Toggle Music">🎵</button>
+        </div>
+
+        <div class="diff-context" id="diff-context"></div>
+      </div>
+
+      <!-- Music strip -->
+      <div class="music-strip" id="music-strip">
+        <div class="music-strip-icon" id="ms-icon">🎵</div>
+        <div class="music-strip-info">
+          <div class="music-strip-name" id="ms-name">Binaural Beats</div>
+          <div class="music-strip-type" id="ms-type">🧠 Focus mode • 40Hz gamma waves</div>
+        </div>
+        <div class="music-strip-controls">
+          <div class="music-strip-vol">
+            <span style="font-size:0.75rem;color:var(--text-3);">🔈</span>
+            <input type="range" class="vol-range" id="vol-range" min="0" max="100" value="35" oninput="updateVolume(this.value)">
+            <span style="font-size:0.75rem;color:var(--text-3);">🔊</span>
+          </div>
+          <div class="toggle-pill">
+            <button class="toggle-pill-btn active" id="music-on-btn" onclick="musicOnOff(true)">ON</button>
+            <button class="toggle-pill-btn" id="music-off-btn" onclick="musicOnOff(false)">OFF</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sidebar -->
+    <div class="tt-sidebar">
+      <div class="sidebar-header">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div class="sidebar-title">Today's Schedule</div>
+          <div style="font-size:0.72rem;color:var(--text-3);" id="sched-end-time"></div>
+        </div>
+      </div>
+      <div class="sidebar-list" id="sidebar-list"></div>
+      <div class="sidebar-bottom">
+        <div class="streak-display" id="streak-display" style="display:none;">
+          <div class="streak-flame-big">🔥</div>
+          <div class="streak-info">
+            <div class="streak-num" id="streak-num">0</div>
+            <div class="streak-lbl">Day Study Streak</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;">
+          <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="confirmReset()">↩ Restart</button>
+          <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="markCurrentDone()">✓ Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     TOAST CONTAINER
+════════════════════════════════════════════════════════ -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<!-- ════════════════════════════════════════════════════════
+     CELEBRATION OVERLAY
+════════════════════════════════════════════════════════ -->
+<div class="cel-overlay" id="cel-overlay">
+  <div class="cel-card">
+    <span class="cel-emoji" id="cel-emoji">🏆</span>
+    <span class="cel-stars">⭐⭐⭐⭐⭐</span>
+    <div class="cel-title" id="cel-title">Amazing!</div>
+    <p class="cel-msg" id="cel-msg">You did it!</p>
+    <div class="cel-stats">
+      <div class="cel-stat">
+        <div class="cel-stat-val" id="cs-subjects">0</div>
+        <div class="cel-stat-lbl">Subjects</div>
+      </div>
+      <div class="cel-stat">
+        <div class="cel-stat-val grad-text" id="cs-time">0h</div>
+        <div class="cel-stat-lbl">Studied</div>
+      </div>
+      <div class="cel-stat">
+        <div class="cel-stat-val" style="color:var(--amber)" id="cs-streak">0</div>
+        <div class="cel-stat-lbl">Day Streak</div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-lg" onclick="closeCelebration()">Continue →</button>
+  </div>
+</div>
+<footer>
+
+  <div style="text-align:center;font-size:0.75rem;color:var(--text-4);padding:20px 0;">
+    Made with ❤️ by Nitin. <br> Inspired by my own struggles to stay focused and make the most of my study time. 
+  </div>
+</footer>
+
+<!-- Confetti container -->
+<div class="confetti" id="confetti-wrap"></div>
+<script src="script.js" defer></script>
+</body>
+</html>
